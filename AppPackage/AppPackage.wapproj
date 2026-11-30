@@ -39,7 +39,7 @@
     <DebuggerType>NativeOnly</DebuggerType>
     <DefaultLanguage>en-US</DefaultLanguage>
     <AppxBundleAutoResourcePackageQualifiers>Scale|DXFeatureLevel</AppxBundleAutoResourcePackageQualifiers>
-    <AppxDefaultResourceQualifiers>Language=en-us;de-de;es-us;id-id;ja-jp;tr-tr;zh-cn;zh-tw;ru-ru;uk-ua;ko-kr;he-il</AppxDefaultResourceQualifiers>
+    <AppxDefaultResourceQualifiers>Language=en-us;de-de;es-us;id-id;ja-jp;tr-tr;zh-cn;zh-tw;ru-ru;uk-ua;ko-kr;he-il;pt-br</AppxDefaultResourceQualifiers>
     <!-- Prevent ucrtbased.dll from being copied to the output -->
     <DisableImplicitUCRTReference>true</DisableImplicitUCRTReference>
     <GenerateTestArtifacts>False</GenerateTestArtifacts>
@@ -79,6 +79,7 @@
     <Content Include="Assets-$(BuildType)\Wide310x150Logo.scale-400.jpeg" Link="Assets\Wide310x150Logo.scale-400.jpeg" />
     <PRIResource Include="Strings\de-DE\Resources.resw" />
     <PRIResource Include="Strings\es-US\Resources.resw" />
+    <PRIResource Include="Strings\pt-BR\Resources.resw" />
     <PRIResource Include="Strings\en-US\Resources.resw" />
     <PRIResource Include="Strings\he-IL\Resources.resw" />
     <PRIResource Include="Strings\id-ID\Resources.resw" />
