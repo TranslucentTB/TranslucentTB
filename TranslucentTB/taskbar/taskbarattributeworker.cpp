@@ -1130,7 +1130,7 @@ void TaskbarAttributeWorker::InsertTaskbar(HMONITOR mon, Window window)
 
 BOOL TaskbarAttributeWorker::MonitorEnumProc(HMONITOR hMonitor, HDC, LPRECT lprcMonitor, LPARAM dwData)
 {
-	const auto info = reinterpret_cast<MonitorEnumInfo*>(&dwData);
+	const auto info = reinterpret_cast<MonitorEnumInfo*>(dwData);
 	for (const UINT edge : { ABE_BOTTOM, ABE_TOP, ABE_LEFT, ABE_RIGHT })
 	{
 		APPBARDATA data = { sizeof(data) };
@@ -1164,14 +1164,9 @@ BOOL TaskbarAttributeWorker::WindowEnumProc(HWND hwnd, LPARAM lParam)
 HMONITOR TaskbarAttributeWorker::GetTaskbarMonitor(Window taskbar)
 {
 	MonitorEnumInfo info = { taskbar };
-	if (EnumDisplayMonitors(nullptr, nullptr, MonitorEnumProc, reinterpret_cast<LPARAM>(&info)) && info.monitor)
-	{
-		return info.monitor;
-	}
-	else
-	{
-		return taskbar.monitor();
-	}
+	// The callback stops enumeration once it finds the registered auto-hide monitor.
+	EnumDisplayMonitors(nullptr, nullptr, MonitorEnumProc, reinterpret_cast<LPARAM>(&info));
+	return info.monitor ? info.monitor : taskbar.monitor();
 }
 
 TaskbarType TaskbarAttributeWorker::GetTaskbarType(Window taskbar)
