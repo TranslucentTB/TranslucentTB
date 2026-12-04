@@ -1,0 +1,304 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ColorPickerPage_AlwaysOnTopButton.[using:Windows.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Manter na frente das outras janelas</value>
+  </data>
+  <data name="ColorPickerPage_AlwaysOnTopMenuItem.Text" xml:space="preserve">
+    <value>Manter na frente das outras janelas</value>
+  </data>
+  <data name="ColorPickerPage_ConfirmCloseDialog.CloseButtonText" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="ColorPickerPage_ConfirmCloseDialog.Content" xml:space="preserve">
+    <value>Quer salvar a cor que você escolheu?</value>
+  </data>
+  <data name="ColorPickerPage_ConfirmCloseDialog.PrimaryButtonText" xml:space="preserve">
+    <value>Sim</value>
+  </data>
+  <data name="ColorPickerPage_ConfirmCloseDialog.SecondaryButtonText" xml:space="preserve">
+    <value>Não</value>
+  </data>
+  <data name="FramelessPage.FlowDirection" xml:space="preserve">
+    <value>LeftToRight</value>
+  </data>
+  <data name="FramelessPage_CloseButton.[using:Windows.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Fechar</value>
+  </data>
+  <data name="FramelessPage_CloseMenuItem.Text" xml:space="preserve">
+    <value>Fechar</value>
+  </data>
+  <data name="TrayFlyoutPage_About.Text" xml:space="preserve">
+    <value>Sobre o TranslucentTB</value>
+  </data>
+  <data name="TrayFlyoutPage_AccentColor.Text" xml:space="preserve">
+    <value>Cor da barra</value>
+    <comment>Also used to generate the title of color picker windows</comment>
+  </data>
+  <data name="TrayFlyoutPage_Acrylic.Text" xml:space="preserve">
+    <value>Vidro fosco (acrílico)</value>
+  </data>
+  <data name="TrayFlyoutPage_Advanced.Text" xml:space="preserve">
+    <value>Avançado</value>
+  </data>
+  <data name="TrayFlyoutPage_Advanced_CompactThunkHeap.Text" xml:space="preserve">
+    <value>Liberar memória que o programa não usa mais</value>
+  </data>
+  <data name="TrayFlyoutPage_Advanced_DisableHotSettings.Text" xml:space="preserve">
+    <value>Não salvar as mudanças feitas neste menu</value>
+  </data>
+  <data name="TrayFlyoutPage_Advanced_DumpDynamicState.Text" xml:space="preserve">
+    <value>Anotar a situação atual no relatório (para suporte)</value>
+  </data>
+  <data name="TrayFlyoutPage_Advanced_EditSettings.Text" xml:space="preserve">
+    <value>Editar o arquivo de configurações</value>
+  </data>
+  <data name="TrayFlyoutPage_Advanced_LogVerbosity.Text" xml:space="preserve">
+    <value>O que anotar no relatório</value>
+  </data>
+  <data name="TrayFlyoutPage_Advanced_LogVerbosity_Critical.Text" xml:space="preserve">
+    <value>Só falhas graves</value>
+  </data>
+  <data name="TrayFlyoutPage_Advanced_LogVerbosity_Debug.Text" xml:space="preserve">
+    <value>Detalhado (para suporte)</value>
+  </data>
+  <data name="TrayFlyoutPage_Advanced_LogVerbosity_Error.Text" xml:space="preserve">
+    <value>Erros</value>
+  </data>
+  <data name="TrayFlyoutPage_Advanced_LogVerbosity_Information.Text" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="TrayFlyoutPage_Advanced_LogVerbosity_Off.Text" xml:space="preserve">
+    <value>Nada</value>
+  </data>
+  <data name="TrayFlyoutPage_Advanced_LogVerbosity_Trace.Text" xml:space="preserve">
+    <value>Tudo, nos mínimos detalhes</value>
+  </data>
+  <data name="TrayFlyoutPage_Advanced_LogVerbosity_Warning.Text" xml:space="preserve">
+    <value>Erros e alertas</value>
+  </data>
+  <data name="TrayFlyoutPage_Advanced_OpenLogFile.Text" xml:space="preserve">
+    <value>Abrir o relatório de erros (log)</value>
+  </data>
+  <data name="TrayFlyoutPage_Advanced_ResetDynamicState.Text" xml:space="preserve">
+    <value>Detectar a barra e as janelas de novo</value>
+  </data>
+  <data name="TrayFlyoutPage_Advanced_ResetSettings.Text" xml:space="preserve">
+    <value>Voltar às configurações originais</value>
+  </data>
+  <data name="TrayFlyoutPage_BatterySaver.Text" xml:space="preserve">
+    <value>Com a Economia de bateria ligada</value>
+    <comment>Also used to generate the title of color picker windows</comment>
+  </data>
+  <data name="TrayFlyoutPage_Blur.Text" xml:space="preserve">
+    <value>Desfocada</value>
+  </data>
+  <data name="TrayFlyoutPage_Clear.Text" xml:space="preserve">
+    <value>Transparente</value>
+  </data>
+  <data name="TrayFlyoutPage_Desktop.Text" xml:space="preserve">
+    <value>Sem janelas na tela</value>
+    <comment>Also used to generate the title of color picker windows</comment>
+  </data>
+  <data name="TrayFlyoutPage_Enabled.Text" xml:space="preserve">
+    <value>Usar esta aparência</value>
+  </data>
+  <data name="TrayFlyoutPage_Exit.Text" xml:space="preserve">
+    <value>Fechar o TranslucentTB</value>
+  </data>
+  <data name="TrayFlyoutPage.FlowDirection" xml:space="preserve">
+    <value>LeftToRight</value>
+  </data>
+  <data name="TrayFlyoutPage_LineButton.Text" xml:space="preserve">
+    <value>Mostrar a linha de borda da barra</value>
+  </data>
+  <data name="TrayFlyoutPage_MaximizedWindow.Text" xml:space="preserve">
+    <value>Com janela em tela cheia</value>
+    <comment>Also used to generate the title of color picker windows</comment>
+  </data>
+  <data name="TrayFlyoutPage_Normal.Text" xml:space="preserve">
+    <value>Padrão do Windows</value>
+    <comment>Also used to generate the title of color picker windows</comment>
+  </data>
+  <data name="TrayFlyoutPage_Opaque.Text" xml:space="preserve">
+    <value>Cor sólida</value>
+  </data>
+  <data name="TrayFlyoutPage_OpenAtBoot.Text" xml:space="preserve">
+    <value>Abrir junto com o Windows</value>
+  </data>
+  <data name="TrayFlyoutPage_PeekButton.Text" xml:space="preserve">
+    <value>Mostrar o botão "Mostrar área de trabalho" (canto direito)</value>
+  </data>
+  <data name="TrayFlyoutPage_SearchOpened.Text" xml:space="preserve">
+    <value>Com a Pesquisa aberta</value>
+    <comment>Also used to generate the title of color picker windows</comment>
+  </data>
+  <data name="TrayFlyoutPage_StartOpened.Text" xml:space="preserve">
+    <value>Com o Iniciar aberto</value>
+    <comment>Also used to generate the title of color picker windows</comment>
+  </data>
+  <data name="TrayFlyoutPage_TaskViewOpened.Text" xml:space="preserve">
+    <value>Com a Visão de Tarefas aberta</value>
+    <comment>Also used to generate the title of color picker windows</comment>
+  </data>
+  <data name="TrayFlyoutPage_TipsAndTricks.Text" xml:space="preserve">
+    <value>Dicas e truques</value>
+  </data>
+  <data name="TrayFlyoutPage_VisibleWindow.Text" xml:space="preserve">
+    <value>Com janela aberta</value>
+  </data>
+  <data name="WelcomePage.Title" xml:space="preserve">
+    <value>Bem-vindo ao TranslucentTB!</value>
+  </data>
+  <data name="WelcomePage_Action_Configure.Description" xml:space="preserve">
+    <value>Dá pra fazer isso quando quiser: clique no ícone do TranslucentTB perto do relógio e vá em "Avançado" &gt; "Editar o arquivo de configurações"
+As mudanças valem assim que você salva o arquivo</value>
+    <comment>Mind the newline (a.k.a. enter)</comment>
+  </data>
+  <data name="WelcomePage_Action_Configure.Name" xml:space="preserve">
+    <value>Mexer nas configurações direto no arquivo</value>
+  </data>
+  <data name="WelcomePage_Action_Discord.Description" xml:space="preserve">
+    <value>Converse com quem faz o programa e tire dúvidas</value>
+  </data>
+  <data name="WelcomePage_Action_Discord.Name" xml:space="preserve">
+    <value>Entrar no nosso servidor do Discord</value>
+  </data>
+  <data name="WelcomePage_Action_Donate.Description" xml:space="preserve">
+    <value>Apoie o projeto com uma doação única ou mensal ❤</value>
+  </data>
+  <data name="WelcomePage_Action_Donate.Name" xml:space="preserve">
+    <value>Doar para o projeto pelo Liberapay</value>
+  </data>
+  <data name="WelcomePage_ButtonBar_Continue.Content" xml:space="preserve">
+    <value>Continuar</value>
+  </data>
+  <data name="WelcomePage_ButtonBar_Exit.Content" xml:space="preserve">
+    <value>Sair</value>
+  </data>
+  <data name="WelcomePage_Message_Hyperlink.Text" xml:space="preserve">
+    <value>abrir um pedido no GitHub</value>
+  </data>
+  <data name="WelcomePage_Message_Prefix.Text" xml:space="preserve">
+    <value>Obrigado por usar o TranslucentTB! Depois de clicar em "Continuar", é só clicar no ícone perto do relógio para deixar a barra de tarefas do jeito que você quiser. Se tiver algum problema ou quiser sugerir uma novidade, fique à vontade para</value>
+  </data>
+  <data name="WelcomePage_Message_Suffix.Text" xml:space="preserve">
+    <value>. Esperamos que goste!</value>
+  </data>
+</root>
