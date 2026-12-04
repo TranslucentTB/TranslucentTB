@@ -26,7 +26,7 @@ namespace winrt {
 
 // alias some long namespaces for convenience
 namespace mux = winrt::Microsoft::UI::Xaml;
-namespace muxc = winrt::Microsoft::UI::Xaml::Controls;
+namespace muxc = mux::Controls;
 namespace txmp = winrt::TranslucentTB::Xaml::Models::Primitives;
 namespace wam = winrt::Windows::ApplicationModel;
 namespace wf = winrt::Windows::Foundation;
