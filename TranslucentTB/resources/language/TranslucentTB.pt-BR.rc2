@@ -1,0 +1,67 @@
+#pragma code_page(65001)
+
+#ifdef APSTUDIO_INVOKED
+#error Please edit this file manually.
+#endif
+
+#include <ddeml.h>
+#include <winres.h>
+#include "../../../Common/appinfo.hpp"
+#include "../ids.h"
+
+LANGUAGE LANG_PORTUGUESE, SUBLANG_PORTUGUESE_BRAZILIAN
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Version
+//
+
+VS_VERSION_INFO VERSIONINFO
+	FILEVERSION APP_VERSION_FIXED
+	PRODUCTVERSION APP_VERSION_FIXED
+	FILEFLAGSMASK VS_FFI_FILEFLAGSMASK
+#ifdef _DEBUG
+	FILEFLAGS VS_FF_DEBUG
+#endif
+	FILEOS VOS_NT_WINDOWS32
+	FILETYPE VFT_APP
+{
+	BLOCK L"StringFileInfo"
+	{
+		BLOCK L"041604b0"
+		{
+			VALUE L"FileDescription", APP_NAME
+			VALUE L"FileVersion", APP_VERSION
+			VALUE L"InternalName", APP_NAME L".exe"
+			VALUE L"OriginalFilename", APP_NAME L".exe"
+			VALUE L"ProductName", APP_NAME
+			VALUE L"ProductVersion", APP_VERSION
+			VALUE L"Comments", L"Um utilitário leve que deixa a barra de tarefas do Windows translúcida/transparente."
+			VALUE L"CompanyName", APP_NAME L" Open Source Developers"
+			VALUE L"LegalCopyright", L"Copyright © " APP_COPYRIGHT_YEAR L" " APP_NAME L" Open Source Developers"
+		}
+	}
+	BLOCK L"VarFileInfo"
+	{
+		VALUE L"Translation", 0x0416, CP_WINUNICODE
+	}
+}
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Strings
+//
+
+STRINGTABLE
+{
+	IDS_WELCOME_NOTIFICATION APP_NAME L" fica na bandeja do sistema, perto do relógio.\n\nClique com o botão direito no ícone para mudar as configurações, fazer ele abrir junto com o Windows, ver informações sobre o programa, sair, etc."
+	IDS_ALREADY_RUNNING APP_NAME L" já está aberto! Clique com o botão direito no ícone da bandeja para acessá-lo."
+	IDS_LANGUAGE_CHANGED L"A configuração de idioma no arquivo de configuração foi alterada. Reinicie o " APP_NAME L" para aplicar a mudança."
+	IDS_RESTART_REQUIRED APP_NAME L" foi atualizado. Reinicie o Windows para usar a versão mais recente."
+	IDS_PORTABLE_UNSUPPORTED L"O modo portátil só funciona no Windows 11."
+	IDS_MISSING_DEPENDENCIES APP_NAME L" não pode abrir no modo portátil porque {0} (versão {1}) não está instalado no sistema."
+	IDS_EXPLORER_RESTARTED_TOO_MUCH L"O Windows Explorer reiniciou duas vezes nos últimos 30 segundos! Pode ser um conflito entre o " APP_NAME " e outro programa de personalização do Windows, ou uma atualização do Windows. Para evitar mais problemas, o " APP_NAME " vai fechar agora."
+	IDS_STARTUPTASK_BROKEN APP_NAME L" pediu ao Windows para abrir junto com o sistema, mas o Windows não ativou. Normalmente isso acontece por registro corrompido, que pode ser causado por scripts de limpeza ou de privacidade rodados no computador."
+}
