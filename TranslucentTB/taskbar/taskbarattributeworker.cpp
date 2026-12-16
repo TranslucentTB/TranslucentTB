@@ -774,6 +774,57 @@ void TaskbarAttributeWorker::RemoveWindow(Window window, taskbar_iterator it, At
 	}
 }
 
+void TaskbarAttributeWorker::OnTapRetryTimer(UINT, UINT_PTR, DWORD)
+{
+	CancelTapRetryTimer();
+	MessagePrint(spdlog::level::debug, L"Retrying Explorer XAML Diagnostics initialization...");
+	m_RetryingTap = true;
+	auto retryGuard = wil::scope_exit([this]
+	{
+		m_RetryingTap = false;
+	});
+	ResetState(false);
+}
+
+void TaskbarAttributeWorker::ScheduleTapRetry()
+{
+	CancelTapRetryTimer();
+
+	if (m_TapRetryAttempt >= TAP_RETRY_DELAYS_MS.size())
+	{
+		MessagePrint(spdlog::level::warn, L"Explorer XAML Diagnostics initialization timed out after maximum retry attempts. Waiting for a taskbar refresh...");
+		return;
+	}
+
+	const UINT delayMs = TAP_RETRY_DELAYS_MS[m_TapRetryAttempt++];
+	if (SetTimer(m_WindowHandle, TAP_RETRY_TIMER_ID, delayMs, m_TapRetryTimerProc))
+	{
+		m_TapRetryTimerActive = true;
+		MessagePrint(
+			spdlog::level::warn,
+			std::format(
+				L"Explorer XAML Diagnostics initialization timed out. Scheduling retry {}/{} in {} ms...",
+				m_TapRetryAttempt,
+				TAP_RETRY_DELAYS_MS.size(),
+				delayMs
+			)
+		);
+	}
+	else
+	{
+		LastErrorHandle(spdlog::level::warn, L"Failed to schedule Explorer XAML Diagnostics retry timer");
+	}
+}
+
+void TaskbarAttributeWorker::CancelTapRetryTimer() noexcept
+{
+	if (m_TapRetryTimerActive)
+	{
+		KillTimer(m_WindowHandle, TAP_RETRY_TIMER_ID);
+		m_TapRetryTimerActive = false;
+	}
+}
+
 bool TaskbarAttributeWorker::SetNewWindowExStyle(Window wnd, LONG_PTR oldStyle, LONG_PTR newStyle)
 {
 	if (oldStyle != newStyle)
@@ -1268,6 +1319,10 @@ TaskbarAttributeWorker::TaskbarAttributeWorker(ConfigManager &cfgManager, HINSTA
 	m_InjectExplorerHook(m_HookDll.GetProc<PFN_INJECT_EXPLORER_HOOK>("InjectExplorerHook")),
 	m_TAPDll(storageFolder, cfgManager.GetConfig().CopyDlls.value_or(true), L"ExplorerTAP.dll"),
 	m_InjectExplorerTAP(m_TAPDll.GetProc<PFN_INJECT_EXPLORER_TAP>("InjectExplorerTAP")),
+	m_TapRetryTimerProc(m_ThunkPage.make_thunk<TIMERPROC>(this, &TaskbarAttributeWorker::OnTapRetryTimer)),
+	m_TapRetryAttempt(0),
+	m_TapRetryTimerActive(false),
+	m_RetryingTap(false),
 	m_IsWindows11(win32::IsAtLeastBuild(22000)),
 	m_IsBlurAccentStateSupported(!m_IsWindows11)
 {
@@ -1435,6 +1490,12 @@ void TaskbarAttributeWorker::ResetState(bool manual)
 			m_ResetStateReentered = false;
 		});
 
+		CancelTapRetryTimer();
+		if (!m_RetryingTap)
+		{
+			m_TapRetryAttempt = 0;
+		}
+
 		// Clear state
 		m_PowerSaver = false;
 		m_EnergySaver = false;
@@ -1488,14 +1549,17 @@ void TaskbarAttributeWorker::ResetState(bool manual)
 					}
 					else if (hr == HRESULT_FROM_WIN32(WAIT_TIMEOUT))
 					{
-						// Leave the worker alive for a later taskbar notification to reset its state.
-						MessagePrint(spdlog::level::warn, L"Explorer XAML Diagnostics initialization timed out. Waiting...");
+						// Leave the worker alive and schedule a bounded backoff retry in case
+						// no subsequent taskbar notification arrives.
+						ScheduleTapRetry();
 						return;
 					}
 					else
 					{
 						HresultVerify(hr, spdlog::level::critical, L"Failed to initialize XAML Diagnostics.");
 					}
+
+					m_TapRetryAttempt = 0;
 
 					HresultVerify(m_TaskbarService->RestoreAllTaskbarsToDefaultWhenProcessDies(GetCurrentProcessId()), spdlog::level::warn, L"Couldn't configure TAP to restore taskbar appearance once " APP_NAME L" dies.");
 
@@ -1610,6 +1674,7 @@ void TaskbarAttributeWorker::ResetState(bool manual)
 
 TaskbarAttributeWorker::~TaskbarAttributeWorker() noexcept(false)
 {
+	CancelTapRetryTimer();
 	m_disableAttributeRefreshReply = true;
 	UnregisterTaskViewCallbacks();
 	UnregisterSearchCallbacks();
