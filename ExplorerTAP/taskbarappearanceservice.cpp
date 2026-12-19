@@ -1,4 +1,5 @@
 #include "taskbarappearanceservice.hpp"
+#include <algorithm>
 #include <CommCtrl.h>
 #include <RpcProxy.h>
 #include <shellapi.h>
@@ -17,9 +18,28 @@ extern "C"
 
 DWORD TaskbarAppearanceService::s_ProxyStubRegistrationCookie = 0;
 
+namespace
+{
+	constexpr ULONGLONG MIN_RESCAN_BACKOFF = 5'000;
+	constexpr ULONGLONG MAX_RESCAN_BACKOFF = 300'000;
+
+	bool IsDetached(const wux::Shapes::Shape &control) noexcept
+	{
+		try
+		{
+			return control && !wux::Media::VisualTreeHelper::GetParent(control);
+		}
+		catch (...)
+		{
+			return true;
+		}
+	}
+}
+
 TaskbarAppearanceService::TaskbarAppearanceService() :
 	m_RegisterCookie(0),
-	m_XamlThreadQueue(winrt::Windows::System::DispatcherQueue::GetForCurrentThread())
+	m_XamlThreadQueue(winrt::Windows::System::DispatcherQueue::GetForCurrentThread()),
+	m_RescanBackoff(MIN_RESCAN_BACKOFF)
 {
 	InstallProxyStub();
 	winrt::check_hresult(RegisterActiveObject(static_cast<ITaskbarAppearanceService*>(this), CLSID_TaskbarAppearanceService, ACTIVEOBJECT_STRONG, &m_RegisterCookie));
@@ -224,21 +244,42 @@ catch (...)
 
 void TaskbarAppearanceService::RegisterTaskbar(InstanceHandle frameHandle, HWND window)
 {
-	m_Taskbars.insert_or_assign(frameHandle, TaskbarInfo { { }, { }, window });
+	// Keep previously saved state (especially originalFill) on visual tree rescans.
+	if (const auto it = m_Taskbars.find(frameHandle); it != m_Taskbars.end())
+	{
+		if (it->second.window == window)
+		{
+			return;
+		}
+
+		UntrackControl(it->second.background);
+		UntrackControl(it->second.border);
+		m_Taskbars.erase(it);
+	}
+
+	TaskbarInfo info { { }, { }, window };
+	for (auto it = m_Taskbars.begin(); it != m_Taskbars.end(); ++it)
+	{
+		if (it->second.window == window)
+		{
+			info = std::move(it->second);
+			m_Taskbars.erase(it);
+			break;
+		}
+	}
+
+	m_Taskbars.insert_or_assign(frameHandle, std::move(info));
 }
 
 void TaskbarAppearanceService::RegisterTaskbarBackground(InstanceHandle frameHandle, wux::Shapes::Shape element)
 {
 	if (const auto it = m_Taskbars.find(frameHandle); it != m_Taskbars.end())
 	{
-		it->second.background.control = element;
-
 		// sometimes we may see objects come with their fill set to null, wait until the system initialized it before
 		// we start messing with it
 		// in the future if the taskbar doesn't change the original brush's color, but tries to swap the entire brush
 		// this could be useful to suppress it and update the saved brush
-		it->second.background.fillChangedToken = element.RegisterPropertyChangedCallback(wux::Shapes::Shape::FillProperty(), { get_weak(), &TaskbarAppearanceService::OnTaskbarBackgroundUpdated });
-		it->second.background.originalFill = element.Fill();
+		TrackControl(it->second.background, element, &TaskbarAppearanceService::OnTaskbarBackgroundUpdated);
 	}
 }
 
@@ -246,10 +287,7 @@ void TaskbarAppearanceService::RegisterTaskbarBorder(InstanceHandle frameHandle,
 {
 	if (const auto it = m_Taskbars.find(frameHandle); it != m_Taskbars.end())
 	{
-		it->second.border.control = element;
-
-		it->second.border.fillChangedToken = element.RegisterPropertyChangedCallback(wux::Shapes::Shape::FillProperty(), { get_weak(), &TaskbarAppearanceService::OnTaskbarBorderUpdated });
-		it->second.border.originalFill = element.Fill();
+		TrackControl(it->second.border, element, &TaskbarAppearanceService::OnTaskbarBorderUpdated);
 	}
 }
 
@@ -257,18 +295,93 @@ void TaskbarAppearanceService::UnregisterTaskbar(InstanceHandle frameHandle)
 {
 	if (auto it = m_Taskbars.find(frameHandle); it != m_Taskbars.end())
 	{
-		const auto fillProperty = wux::Shapes::Shape::FillProperty();
-		if (it->second.background.fillChangedToken != 0)
-		{
-			it->second.background.control.UnregisterPropertyChangedCallback(fillProperty, it->second.background.fillChangedToken);
-		}
-
-		if (it->second.border.fillChangedToken != 0)
-		{
-			it->second.border.control.UnregisterPropertyChangedCallback(fillProperty, it->second.border.fillChangedToken);
-		}
+		UntrackControl(it->second.background);
+		UntrackControl(it->second.border);
 
 		m_Taskbars.erase(it);
+	}
+}
+
+bool TaskbarAppearanceService::HasCompleteTaskbars()
+{
+	PruneTaskbars();
+
+	return !m_Taskbars.empty() && std::ranges::all_of(m_Taskbars, [](const auto &taskbar)
+	{
+		return taskbar.second.background.control && taskbar.second.border.control;
+	});
+}
+
+void TaskbarAppearanceService::SetRescanRequester(std::function<void()> requester)
+{
+	m_RescanRequester = std::move(requester);
+}
+
+void TaskbarAppearanceService::TrackControl(ControlInfo<wux::Shapes::Shape> &info, const wux::Shapes::Shape &element, FillChangedHandler handler)
+{
+	if (info.control == element)
+	{
+		return;
+	}
+
+	UntrackControl(info);
+
+	info.control = element;
+	info.fillChangedToken = element.RegisterPropertyChangedCallback(wux::Shapes::Shape::FillProperty(), { get_weak(), FillChangedHandler { handler } });
+	info.originalFill = element.Fill();
+}
+
+void TaskbarAppearanceService::UntrackControl(ControlInfo<wux::Shapes::Shape> &info) noexcept
+{
+	if (info.control && info.fillChangedToken != 0)
+	{
+		try
+		{
+			info.control.UnregisterPropertyChangedCallback(wux::Shapes::Shape::FillProperty(), info.fillChangedToken);
+		}
+		catch (...)
+		{
+		}
+	}
+
+	info = { };
+}
+
+void TaskbarAppearanceService::PruneTaskbars()
+{
+	std::erase_if(m_Taskbars, [](auto &taskbar)
+	{
+		if (!IsWindow(taskbar.second.window))
+		{
+			UntrackControl(taskbar.second.background);
+			UntrackControl(taskbar.second.border);
+			return true;
+		}
+		else
+		{
+			return false;
+		}
+	});
+}
+
+void TaskbarAppearanceService::RequestRescan() noexcept
+{
+	if (m_RescanRequester)
+	{
+		const ULONGLONG now = GetTickCount64();
+		if (now >= m_NextRescanTick)
+		{
+			m_NextRescanTick = now + m_RescanBackoff;
+			m_RescanBackoff = (std::min)(m_RescanBackoff * 2, MAX_RESCAN_BACKOFF);
+
+			try
+			{
+				m_RescanRequester();
+			}
+			catch (...)
+			{
+			}
+		}
 	}
 }
 
@@ -354,10 +467,20 @@ std::optional<TaskbarAppearanceService::TaskbarInfo> TaskbarAppearanceService::G
 	{
 		if (GetAncestor(info.window, GA_PARENT) == taskbar)
 		{
+			if (IsDetached(info.background.control) || IsDetached(info.border.control))
+			{
+				RequestRescan();
+			}
+			else
+			{
+				m_RescanBackoff = MIN_RESCAN_BACKOFF;
+			}
+
 			return info;
 		}
 	}
 
+	RequestRescan();
 	return std::nullopt;
 }
 

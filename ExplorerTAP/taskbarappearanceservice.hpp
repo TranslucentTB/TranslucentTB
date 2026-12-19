@@ -1,4 +1,5 @@
 #pragma once
+#include <functional>
 #include <optional>
 #include <unordered_map>
 #include <unordered_set>
@@ -45,6 +46,9 @@ public:
 	void RegisterTaskbarBorder(InstanceHandle frameHandle, wux::Shapes::Shape element);
 	void UnregisterTaskbar(InstanceHandle frameHandle);
 
+	bool HasCompleteTaskbars();
+	void SetRescanRequester(std::function<void()> requester);
+
 	~TaskbarAppearanceService();
 
 	static void InstallProxyStub();
@@ -73,6 +77,12 @@ private:
 	void OnTaskbarBackgroundUpdated(const wux::DependencyObject &sender, const wux::DependencyProperty &dp);
 	void OnTaskbarBorderUpdated(const wux::DependencyObject &sender, const wux::DependencyProperty &dp);
 
+	using FillChangedHandler = void (TaskbarAppearanceService::*)(const wux::DependencyObject &sender, const wux::DependencyProperty &dp);
+	void TrackControl(ControlInfo<wux::Shapes::Shape> &info, const wux::Shapes::Shape &element, FillChangedHandler handler);
+	static void UntrackControl(ControlInfo<wux::Shapes::Shape> &info) noexcept;
+	void PruneTaskbars();
+	void RequestRescan() noexcept;
+
 	static void RestoreDefaultControlFill(const ControlInfo<wux::Shapes::Shape> &info);
 	static void NTAPI ProcessWaitCallback(void *parameter, BOOLEAN timedOut);
 
@@ -92,6 +102,10 @@ private:
 	winrt::event_token m_PackageUninstallingToken;
 	winrt::event_token m_PackageUpdatingToken;
 	std::wstring m_PackageBeingWatched;
+
+	std::function<void()> m_RescanRequester;
+	ULONGLONG m_NextRescanTick = 0;
+	ULONGLONG m_RescanBackoff;
 
 	static DWORD s_ProxyStubRegistrationCookie;
 };

@@ -1,22 +1,123 @@
 #include "visualtreewatcher.hpp"
+#include <chrono>
+#include <thread>
 #include <windows.ui.xaml.hosting.desktopwindowxamlsource.h>
 #include "undefgetcurrenttime.h"
+#include <winrt/Windows.Foundation.h>
 #include <winrt/Windows.UI.Xaml.Hosting.h>
 #include "redefgetcurrenttime.h"
+
+namespace
+{
+	constexpr std::chrono::seconds WATCH_IDLE_DELAY { 3 };
+}
 
 VisualTreeWatcher::VisualTreeWatcher(winrt::com_ptr<IUnknown> site, wil::unique_event_nothrow&& readyEvent) :
 	m_XamlDiagnostics(site.as<IXamlDiagnostics>()),
 	m_AppearanceService(winrt::make_self<TaskbarAppearanceService>()),
-	m_ReadyEvent(std::move(readyEvent))
+	m_ReadyEvent(std::move(readyEvent)),
+	m_IdleTimer(winrt::Windows::System::DispatcherQueue::GetForCurrentThread().CreateTimer())
 {
+	m_IdleTimer.Interval(WATCH_IDLE_DELAY);
+	m_IdleTimer.IsRepeating(false);
+	m_IdleTimer.Tick([this](const winrt::Windows::System::DispatcherQueueTimer&, const wf::IInspectable&)
+	{
+		OnIdleTimerTick();
+	});
+	m_IdleTimer.Start();
+
+	m_AppearanceService->SetRescanRequester([this]
+	{
+		RequestRescan();
+	});
 
 	// Calling AdviseVisualTreeChange from a separate thread solves some hangs.
 	std::thread([self_strong = get_strong()]
 	{
-		// AdviseVisualTreeChange is special-cased to bring us to the UI thread for the callback.
-		winrt::check_hresult(self_strong->m_XamlDiagnostics.as<IVisualTreeService3>()->AdviseVisualTreeChange(self_strong.get()));
-		self_strong->m_ReadyEvent.SetEvent();
+		self_strong->WatchThread();
 	}).detach();
+}
+
+void VisualTreeWatcher::RequestRescan()
+{
+	{
+		std::scoped_lock guard(m_WatchLock);
+		m_WantWatching = true;
+	}
+
+	m_WatchChanged.notify_one();
+	m_IdleTimer.Start();
+}
+
+void VisualTreeWatcher::WatchThread()
+{
+	const auto treeService = m_XamlDiagnostics.as<IVisualTreeService3>();
+
+	bool watching = false;
+	bool firstAdvise = true;
+	while (true)
+	{
+		bool wantWatching;
+		{
+			std::unique_lock guard(m_WatchLock);
+			m_WatchChanged.wait(guard, [this, watching] { return m_WantWatching != watching; });
+			wantWatching = m_WantWatching;
+		}
+
+		if (wantWatching)
+		{
+			// AdviseVisualTreeChange is special-cased to bring us to the UI thread for the callback.
+			const HRESULT hr = treeService->AdviseVisualTreeChange(this);
+			if (firstAdvise)
+			{
+				firstAdvise = false;
+				winrt::check_hresult(hr);
+				m_ReadyEvent.SetEvent();
+			}
+
+			if (SUCCEEDED(hr))
+			{
+				watching = true;
+				m_Watching = true;
+			}
+			else
+			{
+				std::scoped_lock guard(m_WatchLock);
+				m_WantWatching = false;
+			}
+		}
+		else
+		{
+			m_Watching = false;
+			treeService->UnadviseVisualTreeChange(this);
+			watching = false;
+		}
+	}
+}
+
+void VisualTreeWatcher::OnIdleTimerTick()
+{
+	const bool complete = m_Watching && m_AppearanceService->HasCompleteTaskbars();
+
+	bool keepWaiting;
+	{
+		std::scoped_lock guard(m_WatchLock);
+		if (m_WantWatching && complete)
+		{
+			m_WantWatching = false;
+		}
+
+		keepWaiting = m_WantWatching;
+	}
+
+	if (keepWaiting)
+	{
+		m_IdleTimer.Start();
+	}
+	else
+	{
+		m_WatchChanged.notify_one();
+	}
 }
 
 HRESULT VisualTreeWatcher::OnVisualTreeChange(ParentChildRelation relation, VisualElement element, VisualMutationType mutationType) try
@@ -39,22 +140,30 @@ HRESULT VisualTreeWatcher::OnVisualTreeChange(ParentChildRelation relation, Visu
 			// without containing anything initially. save the source to a set
 			// of handles so we can later match it against the added TaskbarFrame.
 			m_NonMatchingXamlSources.insert(element.Handle);
+			m_IdleTimer.Start();
 		}
 		else if (type_view == L"Taskbar.TaskbarFrame")
 		{
 			// we found a taskbar. match it up to the xaml source.
 			const auto rootContent = FromHandle<wux::UIElement>(element.Handle).XamlRoot().Content();
 
-			for (auto it = m_NonMatchingXamlSources.begin(); it != m_NonMatchingXamlSources.end(); ++it)
+			for (auto it = m_NonMatchingXamlSources.begin(); it != m_NonMatchingXamlSources.end(); )
 			{
-				const auto xamlSource = FromHandle<wuxh::DesktopWindowXamlSource>(*it);
+				wuxh::DesktopWindowXamlSource xamlSource = nullptr;
 				wux::UIElement content = nullptr;
 				try
 				{
+					xamlSource = FromHandle<wuxh::DesktopWindowXamlSource>(*it);
 					content = xamlSource.Content();
 				}
 				catch (const winrt::hresult_wrong_thread&)
 				{
+					++it;
+					continue;
+				}
+				catch (const winrt::hresult_error&)
+				{
+					it = m_NonMatchingXamlSources.erase(it);
 					continue;
 				}
 
@@ -70,7 +179,11 @@ HRESULT VisualTreeWatcher::OnVisualTreeChange(ParentChildRelation relation, Visu
 
 					break;
 				}
+
+				++it;
 			}
+
+			m_IdleTimer.Start();
 		}
 		else if (type_view == winrt::name_of<wux::Shapes::Rectangle>())
 		{
@@ -93,6 +206,8 @@ HRESULT VisualTreeWatcher::OnVisualTreeChange(ParentChildRelation relation, Visu
 					{
 						m_AppearanceService->RegisterTaskbarBorder(handle, shape);
 					}
+
+					m_IdleTimer.Start();
 				}
 			}
 		}
