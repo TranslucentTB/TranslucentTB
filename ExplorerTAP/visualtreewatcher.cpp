@@ -6,7 +6,6 @@
 
 VisualTreeWatcher::VisualTreeWatcher(winrt::com_ptr<IUnknown> site, wil::unique_event_nothrow&& readyEvent) :
 	m_XamlDiagnostics(site.as<IXamlDiagnostics>()),
-	m_AppearanceService(winrt::make_self<TaskbarAppearanceService>()),
 	m_ReadyEvent(std::move(readyEvent))
 {
 
@@ -15,12 +14,18 @@ VisualTreeWatcher::VisualTreeWatcher(winrt::com_ptr<IUnknown> site, wil::unique_
 	{
 		// AdviseVisualTreeChange is special-cased to bring us to the UI thread for the callback.
 		winrt::check_hresult(self_strong->m_XamlDiagnostics.as<IVisualTreeService3>()->AdviseVisualTreeChange(self_strong.get()));
-		self_strong->m_ReadyEvent.SetEvent();
 	}).detach();
 }
 
 HRESULT VisualTreeWatcher::OnVisualTreeChange(ParentChildRelation relation, VisualElement element, VisualMutationType mutationType) try
 {
+	// create the service on the XAML thread so COM marshals calls to it correctly
+	if (!m_AppearanceService)
+	{
+		m_AppearanceService = winrt::make_self<TaskbarAppearanceService>();
+		m_ReadyEvent.SetEvent();
+	}
+
 	// ownership of these strings is given to us lol
 	wil::unique_bstr filename(element.SrcInfo.FileName);
 	wil::unique_bstr hash(element.SrcInfo.Hash);
