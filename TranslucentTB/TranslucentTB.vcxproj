@@ -132,6 +132,7 @@
     <ResourceCompile Include="resources\language\TranslucentTB.de-DE.rc2" />
     <ResourceCompile Include="resources\language\TranslucentTB.en-US.rc2" />
     <ResourceCompile Include="resources\language\TranslucentTB.es-US.rc2" />
+    <ResourceCompile Include="resources\language\TranslucentTB.pt-BR.rc2" />
     <ResourceCompile Include="resources\language\TranslucentTB.id-ID.rc2" />
     <ResourceCompile Include="resources\language\TranslucentTB.ja-JP.rc2" />
     <ResourceCompile Include="resources\language\TranslucentTB.ru-RU.rc2" />

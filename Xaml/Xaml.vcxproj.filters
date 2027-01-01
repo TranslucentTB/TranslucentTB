@@ -26,6 +26,9 @@
     <Filter Include="Resources\Strings\es-US">
       <UniqueIdentifier>{4369de61-d9fa-41ae-9d0e-06959442e222}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Resources\Strings\pt-BR">
+      <UniqueIdentifier>{3c98e544-6e8f-4e11-b72a-75ea5a601469}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Resources\Strings\de-DE">
       <UniqueIdentifier>{c69368bf-a517-45c5-a527-5bde79049f4c}</UniqueIdentifier>
     </Filter>
@@ -134,6 +137,9 @@
     </PRIResource>
     <PRIResource Include="Strings\es-US\Resources.resw">
       <Filter>Resources\Strings\es-US</Filter>
+    </PRIResource>
+    <PRIResource Include="Strings\pt-BR\Resources.resw">
+      <Filter>Resources\Strings\pt-BR</Filter>
     </PRIResource>
     <PRIResource Include="Strings\de-DE\Resources.resw">
       <Filter>Resources\Strings\de-DE</Filter>
