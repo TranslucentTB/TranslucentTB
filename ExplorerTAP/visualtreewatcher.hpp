@@ -25,6 +25,8 @@ private:
 	HRESULT STDMETHODCALLTYPE OnElementStateChanged(InstanceHandle element, VisualElementState elementState, LPCWSTR context) noexcept override;
 
 	wux::FrameworkElement FindParent(std::wstring_view name, wux::FrameworkElement element);
+	void EnsureTaskbarRegistered(InstanceHandle frameHandle, HWND hwnd);
+	void HandleRectangleAdded(const ParentChildRelation& relation, InstanceHandle handle, std::wstring_view name);
 
 	template<typename T>
 	T FromHandle(InstanceHandle handle)
