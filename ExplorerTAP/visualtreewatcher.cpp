@@ -14,7 +14,6 @@ VisualTreeWatcher::VisualTreeWatcher(winrt::com_ptr<IUnknown> site, wil::unique_
 	{
 		// AdviseVisualTreeChange is special-cased to bring us to the UI thread for the callback.
 		winrt::check_hresult(self_strong->m_XamlDiagnostics.as<IVisualTreeService3>()->AdviseVisualTreeChange(self_strong.get()));
-		self_strong->m_ReadyEvent.SetEvent();
 	}).detach();
 }
 
@@ -64,12 +63,17 @@ HRESULT VisualTreeWatcher::OnVisualTreeChange(ParentChildRelation relation, Visu
 					HWND hwnd = nullptr;
 					winrt::check_hresult(nativeSource->get_WindowHandle(&hwnd));
 
-					if (!m_AppearanceService)
+					const bool firstInit = !m_AppearanceService;
+					if (firstInit)
 					{
 						m_AppearanceService = winrt::make_self<TaskbarAppearanceService>();
 					}
 
 					m_AppearanceService->RegisterTaskbar(element.Handle, hwnd);
+					if (firstInit)
+					{
+						m_ReadyEvent.SetEvent();
+					}
 					m_NonMatchingXamlSources.erase(it);
 
 					break;
@@ -81,24 +85,21 @@ HRESULT VisualTreeWatcher::OnVisualTreeChange(ParentChildRelation relation, Visu
 			const std::wstring_view name_view { name.get(), SysStringLen(name.get())};
 			const auto backgroundFill = name_view == L"BackgroundFill";
 			const auto backgroundStroke = name_view == L"BackgroundStroke";
-			if (backgroundFill || backgroundStroke)
+			if (m_AppearanceService && (backgroundFill || backgroundStroke))
 			{
 				if (const auto frame = FindParent(L"TaskbarFrame", FromHandle<wux::FrameworkElement>(relation.Parent)))
 				{
 					InstanceHandle handle = 0;
 					winrt::check_hresult(m_XamlDiagnostics->GetHandleFromIInspectable(static_cast<::IInspectable*>(winrt::get_abi(frame)), &handle));
 
-					if (m_AppearanceService)
+					const auto shape = FromHandle<wux::Shapes::Rectangle>(element.Handle);
+					if (backgroundFill)
 					{
-						const auto shape = FromHandle<wux::Shapes::Rectangle>(element.Handle);
-						if (backgroundFill)
-						{
-							m_AppearanceService->RegisterTaskbarBackground(handle, shape);
-						}
-						else if (backgroundStroke)
-						{
-							m_AppearanceService->RegisterTaskbarBorder(handle, shape);
-						}
+						m_AppearanceService->RegisterTaskbarBackground(handle, shape);
+					}
+					else if (backgroundStroke)
+					{
+						m_AppearanceService->RegisterTaskbarBorder(handle, shape);
 					}
 				}
 			}
