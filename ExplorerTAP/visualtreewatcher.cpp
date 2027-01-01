@@ -6,7 +6,6 @@
 
 VisualTreeWatcher::VisualTreeWatcher(winrt::com_ptr<IUnknown> site, wil::unique_event_nothrow&& readyEvent) :
 	m_XamlDiagnostics(site.as<IXamlDiagnostics>()),
-	m_AppearanceService(winrt::make_self<TaskbarAppearanceService>()),
 	m_ReadyEvent(std::move(readyEvent))
 {
 
@@ -65,6 +64,11 @@ HRESULT VisualTreeWatcher::OnVisualTreeChange(ParentChildRelation relation, Visu
 					HWND hwnd = nullptr;
 					winrt::check_hresult(nativeSource->get_WindowHandle(&hwnd));
 
+					if (!m_AppearanceService)
+					{
+						m_AppearanceService = winrt::make_self<TaskbarAppearanceService>();
+					}
+
 					m_AppearanceService->RegisterTaskbar(element.Handle, hwnd);
 					m_NonMatchingXamlSources.erase(it);
 
@@ -84,14 +88,17 @@ HRESULT VisualTreeWatcher::OnVisualTreeChange(ParentChildRelation relation, Visu
 					InstanceHandle handle = 0;
 					winrt::check_hresult(m_XamlDiagnostics->GetHandleFromIInspectable(static_cast<::IInspectable*>(winrt::get_abi(frame)), &handle));
 
-					const auto shape = FromHandle<wux::Shapes::Rectangle>(element.Handle);
-					if (backgroundFill)
+					if (m_AppearanceService)
 					{
-						m_AppearanceService->RegisterTaskbarBackground(handle, shape);
-					}
-					else if (backgroundStroke)
-					{
-						m_AppearanceService->RegisterTaskbarBorder(handle, shape);
+						const auto shape = FromHandle<wux::Shapes::Rectangle>(element.Handle);
+						if (backgroundFill)
+						{
+							m_AppearanceService->RegisterTaskbarBackground(handle, shape);
+						}
+						else if (backgroundStroke)
+						{
+							m_AppearanceService->RegisterTaskbarBorder(handle, shape);
+						}
 					}
 				}
 			}
@@ -101,7 +108,10 @@ HRESULT VisualTreeWatcher::OnVisualTreeChange(ParentChildRelation relation, Visu
 	}
 
 	case Remove: // only element.Handle is valid
-		m_AppearanceService->UnregisterTaskbar(element.Handle);
+		if (m_AppearanceService)
+		{
+			m_AppearanceService->UnregisterTaskbar(element.Handle);
+		}
 		m_NonMatchingXamlSources.erase(element.Handle);
 		break;
 	}
